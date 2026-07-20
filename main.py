@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from groq import BaseModel
 from database import (
     initialize_database,
     get_all_tasks,
-    get_task_by_id
+    get_task_by_id,
+    create_task
 )
 from fastapi.responses import JSONResponse
 
@@ -13,7 +15,9 @@ app = FastAPI()
 # Runs once when the application starts
 initialize_database()
 
-
+class Task(BaseModel):
+    title: str
+    done: bool
 @app.get("/")
 def home():
     return {
@@ -36,3 +40,13 @@ def read_task(task_id: int):
         )
 
     return task
+@app.post("/tasks", status_code=201)
+def add_task(task: Task):
+
+    if not task.title.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Title is required"
+        )
+
+    return create_task(task.title, task.done)
