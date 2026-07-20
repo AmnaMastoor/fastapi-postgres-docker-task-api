@@ -4,7 +4,8 @@ from database import (
     initialize_database,
     get_all_tasks,
     get_task_by_id,
-    create_task
+    create_task,
+    update_task,delete_task
 )
 from fastapi.responses import JSONResponse
 
@@ -50,3 +51,34 @@ def add_task(task: Task):
         )
 
     return create_task(task.title, task.done)
+
+@app.put("/tasks/{task_id}")
+def edit_task(task_id: int, task: Task):
+
+    updated_task = update_task(
+        task_id,
+        task.title,
+        task.done
+    )
+
+    if updated_task is None:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Task not found"}
+        )
+
+    return updated_task
+@app.delete("/tasks/{task_id}")
+def remove_task(task_id: int):
+
+    deleted = delete_task(task_id)
+
+    if not deleted:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Task not found"}
+        )
+
+    return {
+        "message": "Task deleted successfully"
+    }
