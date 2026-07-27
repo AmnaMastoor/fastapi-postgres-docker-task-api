@@ -1,66 +1,176 @@
-# Task API with SQLite
+# Task API
 
-## Overview
-
-This project is a simple Task Management API built with FastAPI and SQLite. It demonstrates CRUD operations and persistent data storage using a lightweight SQL database.
-
-## Why SQLite?
-
-SQLite was chosen because it is lightweight, serverless, easy to set up, and perfect for small projects and learning SQL. It stores all data in a single file, making development simple without requiring a separate database server.
-
-## Database Location
-
-The database file is stored in the project root as:
-
-```
-tasks.db
-```
-
-It is automatically created when the application starts for the first time.
-
-## How to Run
-
-1. Clone the repository.
-2. Create and activate a virtual environment.
-3. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-4. Start the FastAPI server:
-
-```bash
-uvicorn main:app --reload
-```
-
-5. Open your browser:
-
-* API: `http://127.0.0.1:8000`
-* Swagger Docs: `http://127.0.0.1:8000/docs`
-
-## Database Screenshot
-
-Add a screenshot of your SQLite viewer here.
-
-Example:
-
-```
-/database_viewer.png
-```
-
-## Example SQL Query
-
-```sql
-SELECT * FROM tasks;
-```
+A RESTful Task Management API built with **FastAPI** and **PostgreSQL**, containerized using **Docker** and orchestrated with **Docker Compose**.
 
 ## Features
 
-* Create tasks
-* Read all tasks
-* Read a task by ID
-* Update tasks
-* Delete tasks
-* Persistent SQLite database
-* Automatic database initialization on startup
+- Create, Read, Update and Delete (CRUD) tasks
+- PostgreSQL database
+- Dockerized application
+- Docker Compose for running the application and database together
+- Environment variable configuration using `.env`
+- Persistent database storage using Docker volumes
+- Interactive API documentation with Swagger UI
+
+---
+
+## Tech Stack
+
+- FastAPI
+- PostgreSQL
+- Psycopg
+- Docker
+- Docker Compose
+- Python 3.13
+
+---
+
+## Project Structure
+
+```
+TASKAPIDB/
+│
+├── main.py
+├── database.py
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── .env.example
+├── README.md
+└── sql/
+    └── init.sql
+```
+
+---
+
+## Setup
+
+### 1. Clone the repository
+
+```bash
+git clone <your-repository-url>
+cd TASKAPIDB
+```
+
+### 2. Create a `.env` file
+
+Copy `.env.example` to `.env`.
+
+Example:
+
+```env
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=123456
+POSTGRES_DB=taskdb
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+
+DATABASE_URL=postgresql://postgres:123456@db:5432/taskdb
+```
+
+> **Note:** When running with Docker Compose, use `db` as the database host because it is the service name inside the Docker network.
+
+---
+
+## Running with Docker
+
+Build and start the application:
+
+```bash
+docker compose up --build
+```
+
+To stop the application:
+
+```bash
+docker compose down
+```
+
+---
+
+## Database Persistence
+
+The PostgreSQL database uses a Docker volume:
+
+```
+postgres-data
+```
+
+This ensures that data is preserved even after restarting the containers.
+
+To verify persistence:
+
+1. Create a task.
+2. Run:
+
+```bash
+docker compose down
+```
+
+3. Start again:
+
+```bash
+docker compose up
+```
+
+4. Verify the task still exists.
+
+---
+
+## API Documentation
+
+Swagger UI:
+
+```
+http://localhost:8000/docs
+```
+
+ReDoc:
+
+```
+http://localhost:8000/redoc
+```
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/tasks` | Get all tasks |
+| GET | `/tasks/{id}` | Get task by ID |
+| POST | `/tasks` | Create a task |
+| PUT | `/tasks/{id}` | Update a task |
+| DELETE | `/tasks/{id}` | Delete a task |
+
+---
+
+## Example Request
+
+### Create Task
+
+```json
+{
+  "title": "Learn Docker",
+  "done": false
+}
+```
+
+---
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| POSTGRES_USER | PostgreSQL username |
+| POSTGRES_PASSWORD | PostgreSQL password |
+| POSTGRES_DB | Database name |
+| POSTGRES_HOST | Database host |
+| POSTGRES_PORT | Database port |
+| DATABASE_URL | PostgreSQL connection string |
+
+---
+
+## Author
+
+Amna Mastoor

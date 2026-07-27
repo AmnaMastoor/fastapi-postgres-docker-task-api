@@ -1,12 +1,14 @@
-import sqlite3
+import psycopg
+import os
+from dotenv import load_dotenv
 
-DATABASE = "tasks.db"
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 def get_connection():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return psycopg.connect(DATABASE_URL)
 
 
 def initialize_database():
@@ -14,12 +16,12 @@ def initialize_database():
     cursor = conn.cursor()
 
     cursor.execute("""
-    CREATE TABLE IF NOT EXISTS tasks (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        done BOOLEAN NOT NULL
-    )
-    """)
+CREATE TABLE IF NOT EXISTS tasks (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    done BOOLEAN NOT NULL
+)
+""")
 
     cursor.execute("SELECT COUNT(*) FROM tasks")
     count = cursor.fetchone()[0]
@@ -32,7 +34,7 @@ def initialize_database():
         ]
 
         cursor.executemany(
-            "INSERT INTO tasks (title, done) VALUES (?, ?)",
+            "INSERT INTO tasks (title, done) VALUES (%s, %s)",
             sample_tasks
         )
 
@@ -48,9 +50,14 @@ def get_all_tasks():
     cursor.execute("SELECT * FROM tasks")
     rows = cursor.fetchall()
 
-    conn.close()
-
-    return [dict(row) for row in rows]
+    return [
+    {
+        "id": row[0],
+        "title": row[1],
+        "done": row[2]
+    }
+    for row in rows
+]
 
 
 def get_task_by_id(task_id):
@@ -58,7 +65,7 @@ def get_task_by_id(task_id):
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT * FROM tasks WHERE id = ?",
+        "SELECT * FROM tasks WHERE id = %s",
         (task_id,)
     )
 
@@ -66,9 +73,11 @@ def get_task_by_id(task_id):
     conn.close()
 
     if row:
-        return dict(row)
-
-    return None
+     return {
+        "id": row[0],
+        "title": row[1],
+        "done": row[2]
+    }
 
 
 
@@ -78,20 +87,20 @@ def create_task(title, done=False):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO tasks (title, done) VALUES (?, ?)",
+        """
+        INSERT INTO tasks (title, done)
+        VALUES (%s, %s)
+        RETURNING id
+        """,
         (title, done)
     )
 
+    task_id = cursor.fetchone()[0]
+
     conn.commit()
-
-    task_id = cursor.lastrowid
-
     conn.close()
 
     return get_task_by_id(task_id)
-
-
-
 def update_task(task_id, title, done):
     conn = get_connection()
     cursor = conn.cursor()
@@ -99,8 +108,8 @@ def update_task(task_id, title, done):
     cursor.execute(
         """
         UPDATE tasks
-        SET title = ?, done = ?
-        WHERE id = ?
+        SET title = %s, done = %s
+        WHERE id = %s
         """,
         (title, done, task_id)
     )
@@ -123,7 +132,7 @@ def delete_task(task_id):
     cursor = conn.cursor()
 
     cursor.execute(
-        "DELETE FROM tasks WHERE id = ?",
+        "DELETE FROM tasks WHERE id = %s",
         (task_id,)
     )
 

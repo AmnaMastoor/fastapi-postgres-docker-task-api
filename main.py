@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from groq import BaseModel
+from pydantic import BaseModel
 from database import (
     initialize_database,
     get_all_tasks,
